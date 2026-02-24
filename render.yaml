@@ -1,0 +1,28 @@
+# Render Blueprint for Open WebUI (one-click template)
+# Template deploy: https://render.com/deploy?repo=https://github.com/open-webui/open-webui
+# Render auto-generates WEBUI_SECRET_KEY. Set OPENAI_API_KEY in the Dashboard. Ollama does not run on Render; use OpenAI/OpenRouter/Groq etc. only.
+
+services:
+  - type: web
+    name: open-webui
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    autoDeployTrigger: "off"  # Template: don't auto-deploy on upstream repo pushes
+
+    # Open WebUI uses PORT from the environment (Render sets this automatically)
+    healthCheckPath: /health
+
+    # Optional: For data persistence (database, caches), upgrade to Starter+ and add a disk in the
+    # Dashboard (Disks tab): name e.g. open-webui-data, mountPath: /app/backend/data, sizeGB: 1
+
+    envVars:
+      - key: WEBUI_SECRET_KEY
+        generateValue: true  # Render generates a random secret automatically
+      - key: OPENAI_API_KEY
+        sync: false  # Required for chat on Render (OpenAI, OpenRouter, Groq, etc.); Ollama does not run here
+      - key: SCARF_NO_ANALYTICS
+        value: "true"
+      - key: DO_NOT_TRACK
+        value: "true"
